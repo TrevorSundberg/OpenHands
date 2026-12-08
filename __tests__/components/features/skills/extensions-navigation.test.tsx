@@ -18,6 +18,7 @@ import type { Backend } from "#/api/backend-registry/types";
 import {
   ExtensionsNavigation,
   ExtensionsCompactNavigation,
+  isExtensionPathVisible,
 } from "#/components/features/skills/extensions-navigation";
 
 vi.mock("react-i18next", async (importOriginal) => ({
@@ -357,6 +358,29 @@ describe("ExtensionsNavigation", () => {
         renderExtensionsNavigation(<ExtensionsCompactNavigation />);
         expect(screen.queryByRole("button")).not.toBeInTheDocument();
       },
+    );
+  });
+});
+
+describe("isExtensionPathVisible", () => {
+  const on = {
+    isCloudBackend: false,
+    areAppsSupported: false,
+    isMarketplaceEnabled: true,
+  };
+
+  it.each<[string, Partial<typeof on>, boolean]>([
+    ["/marketplace", {}, true],
+    ["/marketplace", { isMarketplaceEnabled: false }, false],
+    ["/plugins", {}, true],
+    ["/plugins", { isCloudBackend: true }, false],
+    ["/apps", { isCloudBackend: true }, false],
+    ["/apps", { isCloudBackend: true, areAppsSupported: true }, true],
+    ["/mcp", { isCloudBackend: true }, true],
+    ["/skills", { isCloudBackend: true }, true],
+  ])("%s with %j is %s", (path, overrides, expected) => {
+    expect(isExtensionPathVisible(path, { ...on, ...overrides })).toBe(
+      expected,
     );
   });
 });

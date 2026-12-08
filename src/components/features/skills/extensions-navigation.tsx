@@ -22,12 +22,32 @@ import { useCanvasExtensionsSupported } from "#/hooks/query/use-canvas-extension
  * The Skills item points to a cloud-hosted page; so does the MCP Servers item
  * on an OpenHands Enterprise instance with organization MCP servers on.
  */
-const CLOUD_LINKED_EXTENSION_PATH = "/skills";
+export const CLOUD_LINKED_EXTENSION_PATH = "/skills";
 /**
  * Backend-installed artifacts are not available on Cloud backends yet. Apps
  * are, on an instance that serves organization-approved Apps.
  */
 const CLOUD_HIDDEN_EXTENSION_PATHS = new Set(["/plugins", "/apps"]);
+
+interface ExtensionPathVisibility {
+  isCloudBackend: boolean;
+  areAppsSupported: boolean;
+  isMarketplaceEnabled: boolean;
+}
+
+/** Whether Customize offers the section at `to` on the active backend. */
+export function isExtensionPathVisible(
+  to: string,
+  {
+    isCloudBackend,
+    areAppsSupported,
+    isMarketplaceEnabled,
+  }: ExtensionPathVisibility,
+): boolean {
+  if (to === "/marketplace") return isMarketplaceEnabled;
+  if (!isCloudBackend || !CLOUD_HIDDEN_EXTENSION_PATHS.has(to)) return true;
+  return to === "/apps" && areAppsSupported;
+}
 
 interface ExtensionNavItem {
   to: string;
@@ -116,11 +136,12 @@ function ExtensionsNavigationLinks() {
   const { isEnabled: isMarketplaceEnabled } = useMarketplaceEnabled();
   return (
     <div className="flex flex-col gap-0.5 pt-0.5">
-      {EXTENSIONS_NAV_ITEMS.filter(
-        (item) =>
-          (item.to !== "/marketplace" || isMarketplaceEnabled) &&
-          (!(CLOUD_HIDDEN_EXTENSION_PATHS.has(item.to) && isCloudBackend) ||
-            (item.to === "/apps" && areAppsSupported)),
+      {EXTENSIONS_NAV_ITEMS.filter((item) =>
+        isExtensionPathVisible(item.to, {
+          isCloudBackend,
+          areAppsSupported,
+          isMarketplaceEnabled,
+        }),
       ).map((item) => {
         const isCloudSkillsLink =
           item.to === CLOUD_LINKED_EXTENSION_PATH && isCloudBackend;

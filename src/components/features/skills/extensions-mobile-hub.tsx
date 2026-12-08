@@ -16,18 +16,11 @@ import {
   sidebarNavLabelClassName,
   sidebarNavRowClassName,
 } from "#/components/features/sidebar/sidebar-layout";
-import { EXTENSIONS_NAV_ITEMS } from "./extensions-navigation";
-
-/**
- * The Skills item points to a cloud-hosted page; so does the MCP Servers item
- * on an OpenHands Enterprise instance with organization MCP servers on.
- */
-const CLOUD_LINKED_EXTENSION_PATH = "/skills";
-/**
- * Backend-installed artifacts are not available on Cloud backends yet. Apps
- * are, on an instance that serves organization-approved Apps.
- */
-const CLOUD_HIDDEN_EXTENSION_PATHS = new Set(["/plugins", "/apps"]);
+import {
+  CLOUD_LINKED_EXTENSION_PATH,
+  EXTENSIONS_NAV_ITEMS,
+  isExtensionPathVisible,
+} from "./extensions-navigation";
 
 export function ExtensionsMobileHub() {
   const { t } = useTranslation("openhands");
@@ -45,11 +38,12 @@ export function ExtensionsMobileHub() {
     >
       <Typography.H2>{t(I18nKey.NAV$CUSTOMIZE)}</Typography.H2>
       <nav className="flex flex-col gap-0.5">
-        {EXTENSIONS_NAV_ITEMS.filter(
-          (item) =>
-            (item.to !== "/marketplace" || isMarketplaceEnabled) &&
-            (!(CLOUD_HIDDEN_EXTENSION_PATHS.has(item.to) && isCloudBackend) ||
-              (item.to === "/apps" && areAppsSupported)),
+        {EXTENSIONS_NAV_ITEMS.filter((item) =>
+          isExtensionPathVisible(item.to, {
+            isCloudBackend,
+            areAppsSupported,
+            isMarketplaceEnabled,
+          }),
         ).map((item) => {
           const isCloudSkillsLink =
             item.to === CLOUD_LINKED_EXTENSION_PATH && isCloudBackend;

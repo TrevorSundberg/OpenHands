@@ -75,7 +75,7 @@ import {
 } from "#/utils/skill-enablement";
 import { useMetaProfiles } from "#/hooks/query/use-meta-profiles";
 import { flattenMcpConfig } from "#/utils/mcp-installed-servers";
-import { parseMcpConfig } from "#/utils/mcp-config";
+import { getSettingsMcpConfig } from "#/utils/mcp-config";
 import {
   agentProfileSupportsSecretRefs,
   agentProfileSupportsInstructions,
@@ -507,10 +507,7 @@ export function AgentSettingsScreen({
   );
   const configuredMcpNames = React.useMemo(
     () =>
-      flattenMcpConfig(
-        settings?.mcp_config ??
-          parseMcpConfig(settings?.agent_settings?.mcp_config),
-      )
+      flattenMcpConfig(getSettingsMcpConfig(settings))
         // `name` is optional on the shared type; flattenMcpConfig always sets
         // it from the config key, so narrow rather than assert.
         .filter(
