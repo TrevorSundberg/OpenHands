@@ -515,8 +515,15 @@ describe("BundledMarketplace", () => {
 
     await waitFor(() => expect(first).toBeEnabled());
     expect(second).toBeDisabled();
+    // The first install's success does not close the second entry's panel.
+    expect(screen.getByTestId("marketplace-entry-panel")).toBeVisible();
     settle[1]();
     await waitFor(() => expect(second).toBeEnabled());
+    await waitFor(() =>
+      expect(
+        screen.queryByTestId("marketplace-entry-panel"),
+      ).not.toBeInTheDocument(),
+    );
   });
 
   it("does not offer Install before it knows what is installed", async () => {

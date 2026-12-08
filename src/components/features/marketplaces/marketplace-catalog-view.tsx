@@ -172,7 +172,13 @@ export function MarketplaceCatalogView({
           actionLabel={panelAction.label}
           blockedReason={panelAction.blockedReason}
           isBusy={panelAction.isBusy}
-          onAction={() => panelAction.onAction(() => setPanelId(null))}
+          onAction={() => {
+            const { id } = panelEntry;
+            // An install can finish after another entry's panel was opened.
+            panelAction.onAction(() =>
+              setPanelId((current) => (current === id ? null : current)),
+            );
+          }}
           onClose={() => setPanelId(null)}
         />
       )}

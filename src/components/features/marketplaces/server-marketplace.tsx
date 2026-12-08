@@ -3,11 +3,11 @@ import { useTranslation } from "react-i18next";
 import type { IntegrationCatalogEntry } from "@openhands/extensions/integrations";
 import { InstallServerModal } from "#/components/features/mcp-page";
 import { BrandButton } from "#/components/features/settings/brand-button";
-import { SKILL_FILTER_QUERY_PARAM } from "#/components/features/skills/skill-filter";
 import { ConfirmationModal } from "#/components/shared/modals/confirmation-modal";
 import { useNavigation } from "#/context/navigation-context";
 import { useMarketplaceCatalog } from "#/hooks/query/use-marketplaces";
 import { useSettings } from "#/hooks/query/use-settings";
+import { useBusyIds } from "#/hooks/use-busy-ids";
 import {
   useInstallMarketplaceEntry,
   useRefreshMarketplace,
@@ -15,9 +15,7 @@ import {
   useUpdateMarketplace,
 } from "#/hooks/mutation/use-manage-marketplaces";
 import { I18nKey } from "#/i18n/declaration";
-import { automationSetupPath } from "#/manifests/automation-interface";
-import { SETUP_REGISTRY } from "#/manifests/manifest-sources";
-import { parseMcpConfig } from "#/utils/mcp-config";
+import { getSettingsMcpConfig } from "#/utils/mcp-config";
 import { flattenMcpConfig } from "#/utils/mcp-installed-servers";
 import {
   getMcpMarketplaceCatalog,
@@ -31,7 +29,7 @@ import type {
 } from "#/types/marketplaces";
 import { AddMarketplaceModal } from "./add-marketplace-modal";
 import { CatalogErrors } from "./catalog-errors";
-import { CATALOG_KIND_PAGES } from "./catalog-kinds";
+import { catalogActionLabelKey, catalogEntryPath } from "./catalog-kinds";
 import {
   MarketplaceCatalogView,
   MarketplaceHeader,
@@ -87,6 +85,7 @@ export function ServerMarketplace({ marketplaces }: ServerMarketplaceProps) {
   const refreshMarketplace = useRefreshMarketplace();
   const removeMarketplace = useRemoveMarketplace();
 
+  const { isBusy, run } = useBusyIds();
   const [selectedName, setSelectedName] = React.useState(ALL_MARKETPLACES);
   const [mcpTarget, setMcpTarget] = React.useState<McpTarget | null>(null);
   const [showAddModal, setShowAddModal] = React.useState(false);
@@ -121,19 +120,9 @@ export function ServerMarketplace({ marketplaces }: ServerMarketplaceProps) {
     (error) => selected === null || error.marketplace === selected.name,
   );
   const mcpServers = React.useMemo(
-    () =>
-      flattenMcpConfig(
-        settings?.mcp_config ??
-          parseMcpConfig(settings?.agent_settings?.mcp_config),
-      ),
+    () => flattenMcpConfig(getSettingsMcpConfig(settings)),
     [settings],
   );
-
-  const isInstalling = (entry: MarketplaceCardEntry) =>
-    installEntry.isPending &&
-    installEntry.variables?.marketplace === entry.marketplace &&
-    installEntry.variables.name === entry.name &&
-    installEntry.variables.kind === entry.kind;
 
   const blockedReason = (entry: MarketplaceCardEntry): string | undefined => {
     if (entry.installed === true) return undefined;
@@ -152,34 +141,11 @@ export function ServerMarketplace({ marketplaces }: ServerMarketplaceProps) {
     return undefined;
   };
 
-  const actionLabel = (entry: MarketplaceCardEntry): string => {
-    if (entry.kind === "automation") {
-      return t(I18nKey.MARKETPLACES$ACTION_SET_UP);
-    }
-    if (entry.installed === true) return t(I18nKey.MARKETPLACES$ACTION_MANAGE);
-    if (entry.install_state === "other_source") {
-      return t(I18nKey.MARKETPLACES$ACTION_REPLACE);
-    }
-    return t(I18nKey.MARKETPLACES$ACTION_INSTALL);
-  };
-
   const runAction = (entry: MarketplaceCardEntry, closePanel: () => void) => {
-    if (entry.kind === "automation") {
-      // Templates are set up in the automation service, from their own form
-      // when they ship one, otherwise from the Templates page.
-      navigate(
-        SETUP_REGISTRY.findById(entry.name)
-          ? automationSetupPath(entry.name)
-          : `${CATALOG_KIND_PAGES.automation}?${new URLSearchParams({ q: entry.title })}`,
-      );
-      return;
-    }
-    if (entry.installed === true) {
-      navigate(
-        entry.kind === "skill"
-          ? `${CATALOG_KIND_PAGES.skill}?${new URLSearchParams({ [SKILL_FILTER_QUERY_PARAM]: entry.name })}`
-          : CATALOG_KIND_PAGES[entry.kind],
-      );
+    // Templates are set up in the automation service; installed entries are
+    // managed on their own pages.
+    if (entry.kind === "automation" || entry.installed === true) {
+      navigate(catalogEntryPath(entry));
       return;
     }
     if (entry.kind === "mcp") {
@@ -193,14 +159,17 @@ export function ServerMarketplace({ marketplaces }: ServerMarketplaceProps) {
       }
       return;
     }
-    installEntry.mutate(
-      {
-        marketplace: entry.marketplace,
-        kind: entry.kind,
-        name: entry.name,
-        force: entry.install_state === "other_source",
-      },
-      { onSuccess: closePanel },
+    const { kind } = entry;
+    run(
+      entry.id,
+      () =>
+        installEntry.mutateAsync({
+          marketplace: entry.marketplace,
+          kind,
+          name: entry.name,
+          force: entry.install_state === "other_source",
+        }),
+      closePanel,
     );
   };
 
@@ -269,7 +238,7 @@ export function ServerMarketplace({ marketplaces }: ServerMarketplaceProps) {
 
       {catalogQuery.isLoading ? (
         <div
-          data-testid="marketplace-loading"
+          data-testid="marketplace-catalog-loading"
           className="h-24 animate-pulse rounded-2xl bg-tertiary"
         />
       ) : null}
@@ -280,8 +249,8 @@ export function ServerMarketplace({ marketplaces }: ServerMarketplaceProps) {
           key={selectedName}
           entries={entries}
           actionFor={(entry) => ({
-            label: actionLabel(entry),
-            isBusy: isInstalling(entry),
+            label: t(catalogActionLabelKey(entry)),
+            isBusy: isBusy(entry.id),
             blockedReason: blockedReason(entry),
             onAction: (closePanel) => runAction(entry, closePanel),
           })}
