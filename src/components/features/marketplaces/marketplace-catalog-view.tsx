@@ -26,7 +26,7 @@ import {
 import { MarketplaceKindTabs } from "./marketplace-kind-tabs";
 
 /** What an entry's action says and does; the catalog's source decides. */
-export interface CatalogEntryAction {
+interface CatalogEntryAction {
   label: string;
   isBusy: boolean;
   /** Why it cannot be installed here; the action is disabled. */

@@ -17,7 +17,7 @@ import { CATALOG_KIND_SINGULAR_KEYS } from "./catalog-kinds";
 interface CatalogEntryCardProps {
   entry: MarketplaceCardEntry;
   actionLabel: string;
-  isBusy?: boolean;
+  isBusy: boolean;
   /** Why it cannot be installed here; the details panel says so too. */
   blockedReason?: string;
   onAction: () => void;
@@ -94,7 +94,7 @@ export function useCatalogEntryPills(
 export function CatalogEntryCard({
   entry,
   actionLabel,
-  isBusy = false,
+  isBusy,
   blockedReason,
   onAction,
 }: CatalogEntryCardProps) {
