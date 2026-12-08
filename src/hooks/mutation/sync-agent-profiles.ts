@@ -23,7 +23,7 @@ import i18n from "#/i18n";
 import { I18nKey } from "#/i18n/declaration";
 import type { Settings } from "#/types/settings";
 import { displayErrorToast } from "#/utils/custom-toast-handlers";
-import { getMcpServerEnabled, parseMcpConfig } from "#/utils/mcp-config";
+import { getMcpServerEnabled, getSettingsMcpConfig } from "#/utils/mcp-config";
 import {
   profileSkillEnablement,
   sameSkillSelection,
@@ -214,17 +214,11 @@ export const llmProfileMirrored =
       ? { llm_profile_ref: name }
       : null;
 
-function mcpConfigOf(settings: Settings | undefined) {
-  return (
-    settings?.mcp_config ?? parseMcpConfig(settings?.agent_settings?.mcp_config)
-  );
-}
-
 /** `default`'s MCP servers as the editor shows them: the ones switched on in MCP Servers. */
 export function enabledMcpServerRefs(
   settings: Settings | undefined,
 ): string[] | null {
-  const config = mcpConfigOf(settings);
+  const config = getSettingsMcpConfig(settings);
   const enabled = Object.keys(config).filter(
     (key) => getMcpServerEnabled(config[key]) !== false,
   );
@@ -258,7 +252,7 @@ export async function applyDefaultAgentProfileToGlobal(
   }
 
   const refs = (input as McpRefs).mcp_server_refs ?? null;
-  const config = mcpConfigOf(settings);
+  const config = getSettingsMcpConfig(settings);
   Object.keys(config).forEach((key) => {
     const enabled = refs === null || refs.includes(key);
     if ((getMcpServerEnabled(config[key]) !== false) !== enabled) {
