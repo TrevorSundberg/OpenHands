@@ -1,4 +1,5 @@
 import React from "react";
+import { extension } from "#/extension";
 import { useTranslation } from "react-i18next";
 import { MessageEvent } from "#/types/agent-server/core";
 import { ChatMessage } from "../../../features/chat/chat-message";
@@ -79,7 +80,11 @@ function UserAssistantEventMessageComponent({
   const editedText = useMessageEdit(
     event.source === "agent" ? event.id : undefined,
   );
-  const parsed = editedText ?? parseMessageFromEvent(event);
+  const parsed = extension.useSenderText(
+    React,
+    editedText ?? parseMessageFromEvent(event),
+    event,
+  );
   // Route an inline <think> block (e.g. from a streamed reply) to the thinking
   // section so reloaded conversations match the live rendering.
   const { reasoning: inlineThink, message } =
@@ -152,7 +157,12 @@ function UserAssistantEventMessageComponent({
       },
     );
   };
-  const actions = canBranch
+  const restoreActions = extension.useRestorePromptAction(
+    React,
+    conversationId,
+    isFromPlanningAgent ? null : event,
+  );
+  const branchActions = canBranch
     ? [
         {
           icon: <RepoForkedIcon width={15} height={15} aria-hidden />,
@@ -179,7 +189,11 @@ function UserAssistantEventMessageComponent({
         type={event.source}
         message={displayMessage}
         isFromPlanningAgent={isFromPlanningAgent}
-        actions={actions}
+        actions={
+          restoreActions.length
+            ? [...(branchActions ?? []), ...restoreActions]
+            : branchActions
+        }
         timestamp={event.timestamp}
       >
         {imageUrls.length > 0 && (

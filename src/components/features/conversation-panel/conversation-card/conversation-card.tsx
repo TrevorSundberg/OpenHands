@@ -1,4 +1,5 @@
 import React from "react";
+import { extension } from "#/extension";
 import { Pin } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ACPModelOption } from "#/constants/acp-providers";
@@ -329,13 +330,16 @@ export function ConversationCard({
     >
       <div className="flex items-center w-full min-w-0">
         <div className="flex items-center gap-2 flex-1 min-w-0 overflow-hidden">
+          {extension.Activity && (
+            <extension.Activity react={React} id={conversationId} compact />
+          )}
           <ConversationCardHeader
             title={title}
             titlePending={titlePending}
             titleMode={titleMode}
             onTitleSave={onTitleSave}
-            executionStatus={executionStatus}
-            isStarting={isStarting}
+            executionStatus={extension.Activity ? undefined : executionStatus}
+            isStarting={extension.Activity ? undefined : isStarting}
             sandboxStatus={sandboxStatus}
             isArchived={effectiveArchived}
           />

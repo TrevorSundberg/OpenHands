@@ -1,4 +1,5 @@
 import React, { createContext, useContext } from "react";
+import { extension } from "#/extension";
 import type { ExtraProps } from "react-markdown";
 import ConversationService from "#/api/conversation-service/conversation-service.api";
 import { useOptionalConversationId } from "#/hooks/use-conversation-id";
@@ -155,7 +156,16 @@ export function ChatStrong(props: StrongProps) {
 export function ChatAnchor(props: AnchorProps) {
   return (
     <InMarkdownLinkContext.Provider value>
-      {defaultAnchor(props)}
+      {defaultAnchor({
+        ...props,
+        href: extension.workspaceFileLink(
+          props.href,
+          ConversationService.getCurrentConversation(),
+          (window as { __AGENT_CANVAS_BASE_PATH__?: unknown })
+            .__AGENT_CANVAS_BASE_PATH__,
+          window.location.origin,
+        ),
+      })}
     </InMarkdownLinkContext.Provider>
   );
 }

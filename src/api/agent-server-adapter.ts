@@ -1,4 +1,5 @@
 import i18n, { OPENHANDS_I18N_NAMESPACE } from "#/i18n";
+import { extension } from "#/extension";
 import { I18nKey } from "#/i18n/declaration";
 import { hasPluginParameters } from "#/utils/plugin-parameters";
 import {
@@ -485,6 +486,14 @@ export function toAppConversation(
           sdkLlm: info.agent?.llm?.model,
         })
       : (info.agent?.llm?.model ?? DEFAULT_SETTINGS.llm_model),
+    ...(extension.reportedFactsOnly
+      ? {
+          llm_model:
+            info.current_model_id ??
+            info.current_model_name ??
+            (isAcp ? null : (info.agent?.llm?.model ?? null)),
+        }
+      : {}),
     metrics: info.metrics
       ? {
           accumulated_cost: info.metrics.accumulated_cost ?? null,
@@ -521,7 +530,11 @@ export function toAppConversation(
     session_api_key: getAgentServerClientOptions().apiKey ?? null,
     sandbox_id: null,
     workspace: {
-      working_dir: info.workspace?.working_dir ?? getAgentServerWorkingDir(),
+      working_dir:
+        info.workspace?.working_dir ??
+        (extension.reportedFactsOnly
+          ? (null as unknown as string)
+          : getAgentServerWorkingDir()),
     },
     public: false,
     sub_conversation_ids: info.sub_conversation_ids ?? [],

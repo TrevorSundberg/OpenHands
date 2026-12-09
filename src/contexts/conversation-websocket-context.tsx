@@ -8,6 +8,7 @@ import React, {
   useMemo,
   useRef,
 } from "react";
+import { extension, withComposerOptions } from "#/extension";
 import { ConversationClient } from "@openhands/typescript-client/clients";
 
 import { useQueryClient } from "@tanstack/react-query";
@@ -919,6 +920,7 @@ export function ConversationWebSocketProvider({
             // A replayed status is applied at the replay boundary instead
             // (trackReplayStatus); a stale connect snapshot is dropped.
             if (reportedStatus && conversationId && !isReplay) {
+              extension.liveStatus(conversationId, reportedStatus);
               if (isTransient && mainReplayOwnsStatusRef.current) {
                 mainReplayOwnsStatusRef.current = false;
               } else {
@@ -1223,6 +1225,7 @@ export function ConversationWebSocketProvider({
             // A replayed status is applied at the replay boundary instead
             // (trackReplayStatus); a stale connect snapshot is dropped.
             if (reportedStatus && planningConversationId && !isReplay) {
+              extension.liveStatus(planningConversationId, reportedStatus);
               if (isTransient && planningReplayOwnsStatusRef.current) {
                 planningReplayOwnsStatusRef.current = false;
               } else {
@@ -1591,7 +1594,11 @@ export function ConversationWebSocketProvider({
       // HTTP like a closed socket.
       const socketServed =
         currentMode === "plan" ? true : mainServedRef.current;
-      if (currentSocket?.readyState !== WebSocket.OPEN || !socketServed) {
+      if (
+        extension.sendOverHttp(message) ||
+        currentSocket?.readyState !== WebSocket.OPEN ||
+        !socketServed
+      ) {
         // WebSocket not connected, or not yet served.
         if (!targetConversationId) {
           // Never fall back to the parent in plan mode: without a planner
@@ -1639,18 +1646,18 @@ export function ConversationWebSocketProvider({
         // The runtime is reachable: post the message to it directly. It is
         // delivered immediately and shows up in the socket's history replay.
         try {
-          await new ConversationClient(
+          const client = new ConversationClient(
             getAgentServerClientOptions({
               conversationUrl: runtimeUrl,
               sessionApiKey: runtimeApiKey,
             }),
-          ).sendEvent(
-            targetConversationId,
-            {
-              role: "user",
-              content: message.content,
-            },
-            { run: true },
+          );
+          const event = { role: "user" as const, content: message.content };
+          await withComposerOptions(
+            client,
+            event,
+            () => client.sendEvent(targetConversationId, event, { run: true }),
+            true,
           );
           // Return queued: true so the caller knows the socket did not carry it
           return { queued: true };

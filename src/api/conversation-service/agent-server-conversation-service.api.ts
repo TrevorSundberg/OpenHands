@@ -7,6 +7,7 @@ import {
   type ModelRouterStatus,
   type VSCodeStatusResponse,
 } from "@openhands/typescript-client";
+import { withComposerOptions } from "#/extension";
 import {
   ConversationClient,
   FileClient,
@@ -731,11 +732,15 @@ class AgentServerConversationService {
       }
     }
 
-    await new ConversationClient(
+    const client = new ConversationClient(
       getAgentServerClientOptions({ conversationUrl, sessionApiKey }),
-    ).sendEvent(conversationId, message, {
-      run: true,
-    });
+    );
+    await withComposerOptions(
+      client,
+      message,
+      () => client.sendEvent(conversationId, message, { run: true }),
+      true,
+    );
 
     return message;
   }
@@ -932,15 +937,18 @@ class AgentServerConversationService {
     }
 
     const telemetryDistinctId = await getTelemetryDistinctId();
-    const data = await new ConversationClient(
+    const client = new ConversationClient(
       getAgentServerClientOptions({ timeout: CREATE_CONVERSATION_TIMEOUT_MS }),
-    ).createConversation<DirectConversationInfo>({
-      ...payload,
-      ...(conversationRuntime
-        ? { conversation_runtime: conversationRuntime }
-        : {}),
-      ...(telemetryDistinctId ? { user_id: telemetryDistinctId } : {}),
-    });
+    );
+    const data = await withComposerOptions(client, payload.initial_message, () =>
+      client.createConversation<DirectConversationInfo>({
+        ...payload,
+        ...(conversationRuntime
+          ? { conversation_runtime: conversationRuntime }
+          : {}),
+        ...(telemetryDistinctId ? { user_id: telemetryDistinctId } : {}),
+      }),
+    );
     const localBackend = getEffectiveLocalBackend();
     if (!localBackend) throw new NoBackendAvailableError();
 

@@ -1,4 +1,5 @@
 import React from "react";
+import { extension } from "#/extension";
 import { useConversationLaunchStore } from "#/stores/conversation-launch-store";
 import { OH_STATUS_ERROR_COLOR } from "#/constants/status-colors";
 import { useTranslation } from "react-i18next";
@@ -122,7 +123,9 @@ export function ConversationNameWithStatus() {
             ref={triggerRef}
             type="button"
             data-testid="server-status-menu-trigger"
-            aria-label={t(I18nKey.COMMON$SERVER_STATUS)}
+            aria-label={
+              extension.Activity ? undefined : t(I18nKey.COMMON$SERVER_STATUS)
+            }
             aria-expanded={isMenuVisible}
             aria-haspopup="menu"
             onClick={handleStatusClick}
@@ -131,11 +134,15 @@ export function ConversationNameWithStatus() {
               "text-muted hover:bg-contrast/10",
             )}
           >
-            <DebugStackframeDot
-              className="conversation-status-dot-inset w-6 h-6 cursor-pointer"
-              color={statusColor}
-              aria-hidden
-            />
+            {extension.Activity ? (
+              <extension.Activity react={React} id={conversationId} />
+            ) : (
+              <DebugStackframeDot
+                className="conversation-status-dot-inset w-6 h-6 cursor-pointer"
+                color={statusColor}
+                aria-hidden
+              />
+            )}
           </button>
           {isMenuVisible ? (
             <ServerStatusContextMenu

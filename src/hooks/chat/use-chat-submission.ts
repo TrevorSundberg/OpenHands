@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { extension } from "#/extension";
 import {
   clearTextContent,
   clearFileInput,
@@ -26,6 +27,7 @@ export const useChatSubmission = (
       return;
     }
 
+    extension.noteSubmission(message);
     onSubmit(message);
 
     // Clear the input

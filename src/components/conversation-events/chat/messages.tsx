@@ -1,4 +1,5 @@
 import { useSessionActivities } from "#/hooks/use-session-activities";
+import { extension } from "#/extension";
 import { useSessionActivityStore } from "#/stores/session-activity-store";
 import { parseDateAsUTC } from "#/utils/format-time-delta";
 import { SessionActivityDetails } from "./event-message-components/session-activity";
@@ -1107,6 +1108,13 @@ export const Messages: React.FC<MessagesProps> = React.memo(
     // pinned reader is landed on the new bottom directly (see the helper): a
     // shrinking row at the bottom lowers the maximum, so the browser has
     // already clamped the offset and adding the delta again would overshoot.
+    extension.usePromptAnchor(
+      React,
+      conversationId,
+      scrollParent,
+      renderedItems,
+      renderedItemKey,
+    );
     const totalSize = rowVirtualizer.getTotalSize();
     React.useLayoutEffect(() => {
       flushScrollCorrection();

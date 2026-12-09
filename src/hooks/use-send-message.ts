@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { extension } from "#/extension";
 import { useConversationWebSocket } from "#/contexts/conversation-websocket-context";
 import { useOptionalConversationId } from "#/hooks/use-conversation-id";
 import { MessageContent } from "#/api/conversation-service/agent-server-conversation-service.types";
@@ -33,7 +34,14 @@ export function useSendMessage() {
           };
         };
 
-        if (action === "message" && args?.content) {
+        if (action === "message" && extension.chatMessageContent) {
+          const content = extension.chatMessageContent(
+            args,
+          ) as Array<MessageContent>;
+          if (content.length) {
+            return conversationContext.sendMessage({ role: "user", content });
+          }
+        } else if (action === "message" && args?.content) {
           // Build agent-server message content array
           const content: Array<MessageContent> = [
             {

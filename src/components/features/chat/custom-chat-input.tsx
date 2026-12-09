@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import { extension } from "#/extension";
 import { useChatInputLogic } from "#/hooks/chat/use-chat-input-logic";
 import { useFileHandling } from "#/hooks/chat/use-file-handling";
 import { useGripResize } from "#/hooks/chat/use-grip-resize";
@@ -218,6 +219,7 @@ export function CustomChatInput({
           onKeyDown={(e) => {
             if (handleSlashKeyDown(e)) return;
             if (handleMentionKeyDown(e)) return;
+            if (extension.historyKey(e)) return;
             handleKeyDown(e, isDisabled, handleSubmitAndSync);
           }}
           onFocus={handleFocus}
