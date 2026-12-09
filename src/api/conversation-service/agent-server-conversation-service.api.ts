@@ -940,14 +940,17 @@ class AgentServerConversationService {
     const client = new ConversationClient(
       getAgentServerClientOptions({ timeout: CREATE_CONVERSATION_TIMEOUT_MS }),
     );
-    const data = await withComposerOptions(client, payload.initial_message, () =>
-      client.createConversation<DirectConversationInfo>({
-        ...payload,
-        ...(conversationRuntime
-          ? { conversation_runtime: conversationRuntime }
-          : {}),
-        ...(telemetryDistinctId ? { user_id: telemetryDistinctId } : {}),
-      }),
+    const data = await withComposerOptions(
+      client,
+      payload.initial_message,
+      () =>
+        client.createConversation<DirectConversationInfo>({
+          ...payload,
+          ...(conversationRuntime
+            ? { conversation_runtime: conversationRuntime }
+            : {}),
+          ...(telemetryDistinctId ? { user_id: telemetryDistinctId } : {}),
+        }),
     );
     const localBackend = getEffectiveLocalBackend();
     if (!localBackend) throw new NoBackendAvailableError();

@@ -83,7 +83,8 @@ export async function withComposerOptions<T>(
   type Post = (url: string, data?: unknown, request?: object) => unknown;
   const http = (client as { client: { post: Post } }).client;
   const post = http.post.bind(http);
-  http.post = (url, data, request) => post(url, data, { ...request, ...options });
+  http.post = (url, data, request) =>
+    post(url, data, { ...request, ...options });
   try {
     return await send();
   } finally {
