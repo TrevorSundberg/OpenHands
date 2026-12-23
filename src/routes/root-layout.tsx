@@ -33,7 +33,7 @@ import { LoadingSpinner } from "#/components/shared/loading-spinner";
 import { CloudOrganizationBoundary } from "#/components/features/backends/cloud-organization-boundary";
 import { useAppTitle } from "#/hooks/use-app-title";
 import { ReactRouterNavigationProvider } from "./react-router-navigation-provider";
-import { OnboardingHost } from "#/components/features/onboarding";
+import { CommandMenu } from "#/components/features/command-menu/command-menu";
 import { isOnboardingPreviewActive } from "#/components/features/onboarding/onboarding-preview";
 import { CanvasExtensionsRuntimeProvider } from "#/components/features/canvas-extensions/canvas-extensions-runtime";
 import { isMacDesktopShell } from "#/utils/desktop-shell";
@@ -48,9 +48,9 @@ const AlertBanner = React.lazy(() =>
     default: m.AlertBanner,
   })),
 );
-const CommandMenu = React.lazy(() =>
-  import("#/components/features/command-menu/command-menu").then((m) => ({
-    default: m.CommandMenu,
+const OnboardingHost = React.lazy(() =>
+  import("#/components/features/onboarding/onboarding-host").then((m) => ({
+    default: m.OnboardingHost,
   })),
 );
 const SuperAdminSetupGuide = React.lazy(
@@ -240,12 +240,16 @@ function MainAppContent() {
           </div>
           <React.Suspense fallback={null}>
             <EnvironmentSwitchOverlay />
-            <CommandMenu />
           </React.Suspense>
+          <CommandMenu />
           <React.Suspense fallback={null}>
             <SuperAdminSetupGuide />
           </React.Suspense>
-          {showOnboardingPreview ? <OnboardingHost /> : null}
+          {showOnboardingPreview ? (
+            <React.Suspense fallback={null}>
+              <OnboardingHost />
+            </React.Suspense>
+          ) : null}
         </SidebarMobileNavProvider>
       </CanvasExtensionsRuntimeProvider>
     </ReactRouterNavigationProvider>

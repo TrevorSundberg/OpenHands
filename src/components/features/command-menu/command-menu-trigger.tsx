@@ -10,7 +10,7 @@ import {
   sidebarNavLabelClassName,
   sidebarNavRowClassName,
 } from "#/components/features/sidebar/sidebar-layout";
-import { getCommandMenuShortcutKey } from "./command-menu-items";
+import { getCommandMenuShortcutKey } from "./command-menu-shortcut";
 
 interface CommandMenuTriggerProps {
   collapsed: boolean;

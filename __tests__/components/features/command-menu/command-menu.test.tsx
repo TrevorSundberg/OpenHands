@@ -283,7 +283,7 @@ describe("CommandMenu", () => {
     renderCommandMenu();
 
     await userEvent.type(
-      screen.getByRole("combobox", { name: SEARCH_LABEL_KEY }),
+      await screen.findByRole("combobox", { name: SEARCH_LABEL_KEY }),
       "secrets",
     );
 
@@ -299,7 +299,7 @@ describe("CommandMenu", () => {
     renderCommandMenu();
 
     await userEvent.type(
-      screen.getByRole("combobox", { name: SEARCH_LABEL_KEY }),
+      await screen.findByRole("combobox", { name: SEARCH_LABEL_KEY }),
       "titlecommand",
     );
 
@@ -310,7 +310,7 @@ describe("CommandMenu", () => {
     useCommandMenuStore.getState().open();
     const { navigate } = renderCommandMenu();
 
-    await userEvent.click(screen.getByText(AUTOMATIONS_TITLE_KEY));
+    await userEvent.click(await screen.findByText(AUTOMATIONS_TITLE_KEY));
 
     expect(navigate).toHaveBeenCalledWith(COMMAND_MENU_ROUTE.automations);
     await waitFor(() => {
@@ -328,7 +328,7 @@ describe("CommandMenu", () => {
       const { navigate } = renderCommandMenu();
 
       await userEvent.type(
-        screen.getByRole("combobox", { name: SEARCH_LABEL_KEY }),
+        await screen.findByRole("combobox", { name: SEARCH_LABEL_KEY }),
         searchTerm,
       );
       await userEvent.keyboard("{Enter}");
@@ -343,7 +343,7 @@ describe("CommandMenu", () => {
   it("supports arrow-key navigation and enter selection", async () => {
     useCommandMenuStore.getState().open();
     const { navigate } = renderCommandMenu();
-    const searchInput = screen.getByRole("combobox", {
+    const searchInput = await screen.findByRole("combobox", {
       name: SEARCH_LABEL_KEY,
     });
 
@@ -359,7 +359,7 @@ describe("CommandMenu", () => {
   it("wraps arrow-up navigation from the first to the last command", async () => {
     useCommandMenuStore.getState().open();
     renderCommandMenu();
-    const searchInput = screen.getByRole("combobox", {
+    const searchInput = await screen.findByRole("combobox", {
       name: SEARCH_LABEL_KEY,
     });
     const options = screen.getAllByRole("option");
@@ -378,7 +378,7 @@ describe("CommandMenu", () => {
     renderCommandMenu();
 
     await userEvent.type(
-      screen.getByRole("combobox", { name: SEARCH_LABEL_KEY }),
+      await screen.findByRole("combobox", { name: SEARCH_LABEL_KEY }),
       "toggle",
     );
     await userEvent.click(screen.getByText(TOGGLE_SIDEBAR_TITLE_KEY));
@@ -390,7 +390,7 @@ describe("CommandMenu", () => {
     const user = userEvent.setup();
     useCommandMenuStore.getState().open();
     const { navigate } = renderCommandMenu();
-    const searchInput = screen.getByRole("combobox", {
+    const searchInput = await screen.findByRole("combobox", {
       name: SEARCH_LABEL_KEY,
     });
 
@@ -416,10 +416,10 @@ describe("CommandMenu", () => {
     );
   });
 
-  it("scrolls the newly active option into view", () => {
+  it("scrolls the newly active option into view", async () => {
     useCommandMenuStore.getState().open();
     renderCommandMenu();
-    const searchInput = screen.getByRole("combobox", {
+    const searchInput = await screen.findByRole("combobox", {
       name: SEARCH_LABEL_KEY,
     });
     const options = screen.getAllByRole("option");
@@ -449,7 +449,7 @@ describe("CommandMenu", () => {
     const user = userEvent.setup();
     useCommandMenuStore.getState().open();
     renderCommandMenu();
-    const searchInput = screen.getByRole("combobox", {
+    const searchInput = await screen.findByRole("combobox", {
       name: SEARCH_LABEL_KEY,
     });
     const allOptions = screen.getAllByRole("option");
@@ -474,7 +474,7 @@ describe("CommandMenu", () => {
     const user = userEvent.setup();
     useCommandMenuStore.getState().open();
     renderCommandMenu();
-    const searchInput = screen.getByRole("combobox", {
+    const searchInput = await screen.findByRole("combobox", {
       name: SEARCH_LABEL_KEY,
     });
 
@@ -497,7 +497,7 @@ describe("CommandMenu", () => {
     const user = userEvent.setup();
     useCommandMenuStore.getState().open();
     renderCommandMenu();
-    const searchInput = screen.getByRole("combobox", {
+    const searchInput = await screen.findByRole("combobox", {
       name: SEARCH_LABEL_KEY,
     });
 
@@ -509,7 +509,7 @@ describe("CommandMenu", () => {
 
     act(() => useCommandMenuStore.getState().open());
 
-    const reopenedInput = screen.getByRole("combobox", {
+    const reopenedInput = await screen.findByRole("combobox", {
       name: SEARCH_LABEL_KEY,
     });
     expect(reopenedInput).toHaveValue("");
@@ -527,7 +527,7 @@ describe("CommandMenu", () => {
     const { rerender } = renderWithProviders(withNavigation(firstNavigate));
 
     rerender(withNavigation(latestNavigate));
-    await userEvent.click(screen.getByText(AUTOMATIONS_TITLE_KEY));
+    await userEvent.click(await screen.findByText(AUTOMATIONS_TITLE_KEY));
 
     expect(firstNavigate).not.toHaveBeenCalled();
     expect(latestNavigate).toHaveBeenCalledWith(COMMAND_MENU_ROUTE.automations);

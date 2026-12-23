@@ -27,7 +27,6 @@ import {
 import { getLockedCloudHost } from "#/api/agent-server-config";
 import type { BackendKind } from "#/api/backend-registry/types";
 import { LOCKED_CLOUD_SETTINGS_NAV_PATH } from "#/constants/settings-nav";
-import { isApplePlatform } from "#/utils/utils";
 import {
   turnIntoProjectLabel,
   type TurnIntoProjectCommand,
@@ -100,16 +99,6 @@ export function commandMenuItemCopy(
 ): string {
   if (literal !== undefined) return literal;
   return key === undefined ? "" : translate(key);
-}
-
-/**
- * The open-menu shortcut as the platform spells it: ⌘K on Apple platforms,
- * Ctrl+K elsewhere. The key handler accepts either modifier everywhere.
- */
-export function getCommandMenuShortcutKey(): I18nKey {
-  return isApplePlatform()
-    ? I18nKey.COMMAND_MENU$SHORTCUT
-    : I18nKey.COMMAND_MENU$SHORTCUT_CTRL;
 }
 
 export const COMMAND_MENU_GROUP_LABELS: Record<CommandMenuGroupId, I18nKey> = {

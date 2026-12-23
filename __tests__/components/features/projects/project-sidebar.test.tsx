@@ -1,5 +1,5 @@
 import { extension } from "#/extension";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router";
@@ -35,8 +35,8 @@ function openConversation(id: string, project?: string) {
   view.conversation = { tags: project ? { project } : {} };
 }
 
-function renderSidebar(path = `/conversations/${view.conversationId}`) {
-  return render(
+async function renderSidebar(path = `/conversations/${view.conversationId}`) {
+  const result = render(
     <QueryClientProvider
       client={
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -56,6 +56,8 @@ function renderSidebar(path = `/conversations/${view.conversationId}`) {
       </MemoryRouter>
     </QueryClientProvider>,
   );
+  await act(() => vi.dynamicImportSettled());
+  return result;
 }
 
 const rowOf = async (title: string) =>
@@ -71,7 +73,7 @@ describe("Sidebar in a project view", () => {
   });
 
   it("replaces the conversation list with the project's conversations", async () => {
-    renderSidebar();
+    await renderSidebar();
     expect(await screen.findByTestId("project-sidebar")).toBeInTheDocument();
     expect(screen.queryByTestId("conversation-panel")).toBeNull();
     await waitFor(() =>
@@ -88,7 +90,7 @@ describe("Sidebar in a project view", () => {
   it("does the same on the project's page, with nothing marked as open", async () => {
     view.conversationId = null;
     view.conversation = undefined;
-    renderSidebar(`/projects/${PROJECT_ID}`);
+    await renderSidebar(`/projects/${PROJECT_ID}`);
     expect(await screen.findByTestId("project-sidebar-name")).toHaveAttribute(
       "aria-current",
       "page",
@@ -100,7 +102,7 @@ describe("Sidebar in a project view", () => {
 
   it("keeps the full list outside a project, or with Projects turned off", async () => {
     openConversation(RETRY);
-    const { unmount } = renderSidebar();
+    const { unmount } = await renderSidebar();
     expect(await screen.findByTestId("conversation-panel")).toBeInTheDocument();
     unmount();
 
@@ -108,13 +110,13 @@ describe("Sidebar in a project view", () => {
       experimentalFeaturesService.listExperimentalFeatures,
     ).mockResolvedValue([]);
     openConversation(RETRY, PROJECT_ID);
-    renderSidebar();
+    await renderSidebar();
     expect(await screen.findByTestId("conversation-panel")).toBeInTheDocument();
     expect(screen.queryByTestId("project-sidebar")).toBeNull();
   });
 
   it("pins the coordinator, groups the rest like the board and folds Resolved", async () => {
-    renderSidebar();
+    await renderSidebar();
     const rows = await screen.findAllByTestId("project-conversation");
     expect(rows.map((r) => r.querySelector(".truncate")?.textContent)).toEqual([
       "PROJECTS$COORDINATOR",
@@ -134,7 +136,7 @@ describe("Sidebar in a project view", () => {
 
   it("opens Resolved when the open conversation is in it", async () => {
     openConversation(AUDIT, PROJECT_ID);
-    renderSidebar();
+    await renderSidebar();
     expect(await rowOf("Audit auth flows")).toHaveAttribute(
       "aria-current",
       "page",
@@ -142,7 +144,7 @@ describe("Sidebar in a project view", () => {
   });
 
   it("marks where the user is and shows the question it waits on", async () => {
-    renderSidebar();
+    await renderSidebar();
     const coordinator = await rowOf("PROJECTS$COORDINATOR");
     expect(coordinator).toHaveAttribute("aria-current", "page");
     expect(coordinator).toHaveTextContent("PROJECTS$YOU_ARE_HERE · ");
@@ -162,7 +164,7 @@ describe("Sidebar in a project view", () => {
         }),
       ],
     });
-    renderSidebar();
+    await renderSidebar();
     const needsYou = await screen.findByTestId("project-panel-group-needs_you");
     await waitFor(() =>
       expect(needsYou).toHaveTextContent("PROJECTS$GROUP_NEEDS_YOU · 2"),
@@ -178,7 +180,7 @@ describe("Sidebar in a project view", () => {
   });
 
   it("chips each pull request by what it asks of the user, linked to GitHub", async () => {
-    renderSidebar();
+    await renderSidebar();
     const retry = (await rowOf("Fix login retry")).closest("li")!;
     const chip = (number: number) =>
       within(retry)
@@ -210,12 +212,12 @@ describe("Sidebar in a project view", () => {
   });
 });
 
-it("uses the host machine list for project conversations too", () => {
+it("uses the host machine list for project conversations too", async () => {
   extension.MachineList = ({ id, react }) =>
     react.createElement("nav", null, id);
   try {
     openConversation(COORDINATOR, PROJECT_ID);
-    renderSidebar();
+    await renderSidebar();
     expect(screen.getByRole("navigation")).toHaveTextContent(COORDINATOR);
     expect(screen.queryByTestId("project-sidebar")).toBeNull();
   } finally {

@@ -89,6 +89,12 @@ const appBuildConfig = {
             test: /node_modules[\\/](@heroui[\\/]|tailwind-variants[\\/]|tailwind-merge[\\/]|clsx[\\/])/,
           },
           {
+            // Downshift and syntax highlighting share Babel helpers. Keep
+            // sidebar dropdowns independent of the markdown renderer.
+            name: "vendor-babel-helpers",
+            test: /node_modules[\\/]@babel[\\/]runtime[\\/]helpers[\\/]/,
+          },
+          {
             // Keep the markdown / syntax-highlight ecosystem
             // (react-syntax-highlighter + refractor/lowlight/highlight.js and
             // the unified/hast/mdast/micromark/vfile module tree it pulls in)

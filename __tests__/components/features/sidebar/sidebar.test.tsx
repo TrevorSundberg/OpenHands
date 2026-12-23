@@ -27,6 +27,16 @@ import {
 import { getPinnedHomeRouteKey } from "#/hooks/use-pinned-home-route";
 import translations from "#/i18n/translation.json";
 
+const mockLabels = {
+  version: "Agent Canvas version",
+  switchBackend: "Switch backend",
+  add: "Add Backend",
+  manage: "Manage Backends",
+  close: "Close",
+  nested: "Open nested menu",
+  item: "Nested menu item",
+};
+
 const sidebarConversationListMockState = vi.hoisted(() => ({
   renderNestedEscapeMenu: false,
 }));
@@ -133,7 +143,7 @@ vi.mock("#/components/features/settings/agent-canvas-version-tile", () => ({
   } = {}) =>
     hideWhenUpToDate ? (
       <button type="button" data-testid="agent-canvas-version-tile">
-        Agent Canvas version
+        {mockLabels.version}
       </button>
     ) : null,
 }));
@@ -161,7 +171,7 @@ vi.mock("#/components/features/backends/backend-selector", () => ({
           aria-selected={false}
           onClick={() => onSelectOption?.()}
         >
-          Switch backend
+          {mockLabels.switchBackend}
         </li>
       </ul>
       <button
@@ -169,14 +179,14 @@ vi.mock("#/components/features/backends/backend-selector", () => ({
         data-testid="mock-add-backend"
         onClick={() => onOpenAddBackend?.()}
       >
-        Add Backend
+        {mockLabels.add}
       </button>
       <button
         type="button"
         data-testid="mock-manage-backends"
         onClick={() => onOpenManageBackends?.()}
       >
-        Manage Backends
+        {mockLabels.manage}
       </button>
     </div>
   ),
@@ -190,7 +200,7 @@ vi.mock("#/components/features/backends/add-backend-modal", () => ({
         data-testid="add-backend-modal-close"
         onClick={onClose}
       >
-        Close
+        {mockLabels.close}
       </button>
     </div>
   ),
@@ -204,7 +214,7 @@ vi.mock("#/components/features/backends/manage-backends-modal", () => ({
         data-testid="manage-backends-modal-close"
         onClick={onClose}
       >
-        Close
+        {mockLabels.close}
       </button>
     </div>
   ),
@@ -232,11 +242,11 @@ vi.mock("#/components/features/sidebar/sidebar-conversation-list", () => ({
           data-testid="nested-menu-trigger"
           onClick={() => setMenuOpen(true)}
         >
-          Open nested menu
+          {mockLabels.nested}
         </button>
         {menuOpen ? (
           <button type="button" data-testid="nested-menu-item">
-            Nested menu item
+            {mockLabels.item}
           </button>
         ) : null}
       </div>
@@ -322,9 +332,9 @@ describe("Sidebar", () => {
       const drawer = screen.getByTestId("sidebar-mobile-drawer");
 
       openCommandMenu();
-      const search = within(screen.getByTestId("command-menu")).getByRole(
-        "combobox",
-      );
+      const search = within(
+        await screen.findByTestId("command-menu"),
+      ).getByRole("combobox");
       // Types into whatever has focus, so the drawer must not have taken it.
       await user.keyboard("secrets");
 

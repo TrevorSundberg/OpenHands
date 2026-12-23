@@ -8,6 +8,8 @@ import { ActiveBackendProvider } from "#/contexts/active-backend-context";
 import { I18nKey } from "#/i18n/declaration";
 
 const useConfigMock = vi.fn();
+const mobileNavLabel = "Open mobile nav";
+const settingsLabel = "Settings";
 const useSettingsMock = vi.fn();
 const changeLanguageMock = vi.fn();
 const ensureActiveProfileMock = vi.fn();
@@ -80,7 +82,7 @@ vi.mock("#/components/features/sidebar/sidebar-mobile-menu-bar", async () => {
       const { open } = useSidebarMobileNav();
       return (
         <button type="button" data-testid="mobile-menu-bar" onClick={open}>
-          Open mobile nav
+          {mobileNavLabel}
         </button>
       );
     },
@@ -103,7 +105,7 @@ vi.mock("#/components/features/command-menu/command-menu", () => ({
   CommandMenu: () => <div data-testid="command-menu" />,
 }));
 
-vi.mock("#/components/features/onboarding", () => ({
+vi.mock("#/components/features/onboarding/onboarding-host", () => ({
   OnboardingHost: () => <div data-testid="onboarding-host" />,
 }));
 
@@ -135,7 +137,7 @@ const RouterStub = createRoutesStub([
           <>
             <div data-testid="outlet-content" />
             <Link to="/settings" data-testid="rerender-link">
-              Settings
+              {settingsLabel}
             </Link>
           </>
         ),
@@ -399,7 +401,7 @@ describe("root layout", () => {
     expect(screen.getByTestId("mobile-menu-bar")).toBeInTheDocument();
   });
 
-  it("renders the onboarding host only when preview mode is requested", () => {
+  it("renders the onboarding host only when preview mode is requested", async () => {
     const { unmount } = renderMainApp("/settings");
 
     expect(screen.queryByTestId("onboarding-host")).not.toBeInTheDocument();
@@ -407,7 +409,7 @@ describe("root layout", () => {
 
     renderMainApp("/settings?previewOnboardingStep=2");
 
-    expect(screen.getByTestId("onboarding-host")).toBeInTheDocument();
+    expect(await screen.findByTestId("onboarding-host")).toBeInTheDocument();
   });
 
   it("renders the lazy alert banner when the backend reports an error", async () => {

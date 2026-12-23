@@ -26,9 +26,7 @@ import {
 import { NavigationLink } from "#/components/shared/navigation-link";
 import { StyledTooltip } from "#/components/shared/buttons/styled-tooltip";
 import { useConversationStore } from "#/stores/conversation-store";
-import { AddBackendModal } from "./add-backend-modal";
 import { BackendStatusDot } from "./backend-status-dot";
-import { ManageBackendsModal } from "./manage-backends-modal";
 import { cn } from "#/utils/utils";
 import { formControlTransitionClassName } from "#/utils/form-control-classes";
 import {
@@ -36,6 +34,16 @@ import {
   dropdownMenuListClassName,
   dropdownMenuRowIconWrapperClassName,
 } from "#/utils/dropdown-classes";
+
+const AddBackendModal = React.lazy(() =>
+  import("./add-backend-modal").then((m) => ({ default: m.AddBackendModal })),
+);
+
+const ManageBackendsModal = React.lazy(() =>
+  import("./manage-backends-modal").then((m) => ({
+    default: m.ManageBackendsModal,
+  })),
+);
 
 const VALUE_SEPARATOR = "::";
 
@@ -446,14 +454,16 @@ export function BackendSelector({
           </StyledTooltip>
         ) : null}
       </div>
-      {addBackendModalOpen ? (
-        <AddBackendModal onClose={() => setAddBackendModalOpen(false)} />
-      ) : null}
-      {manageBackendsModalOpen ? (
-        <ManageBackendsModal
-          onClose={() => setManageBackendsModalOpen(false)}
-        />
-      ) : null}
+      <React.Suspense fallback={null}>
+        {addBackendModalOpen ? (
+          <AddBackendModal onClose={() => setAddBackendModalOpen(false)} />
+        ) : null}
+        {manageBackendsModalOpen ? (
+          <ManageBackendsModal
+            onClose={() => setManageBackendsModalOpen(false)}
+          />
+        ) : null}
+      </React.Suspense>
     </>
   );
 }
