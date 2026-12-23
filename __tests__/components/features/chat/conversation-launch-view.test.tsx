@@ -1,3 +1,4 @@
+import { extension } from "#/extension";
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -17,7 +18,7 @@ import {
 } from "#/api/automation-form-session";
 
 vi.mock("#/components/features/chat/interactive-chat-box", () => ({
-  InteractiveChatBox: () => <textarea disabled aria-label="Message" />,
+  InteractiveChatBox: () => <textarea disabled />,
 }));
 
 vi.mock(
@@ -186,4 +187,24 @@ describe("pending conversation navigation", () => {
     expect(navigate).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "COMMON$BACK" })).toBeVisible();
   });
+});
+
+it("lets a terminal launch without a second composer or message echo", () => {
+  extension.CliConversation = function Terminal() {
+    return null;
+  };
+  try {
+    const id = begin();
+    render(view(id));
+    expect(screen.queryByText("Please investigate")).toBeNull();
+    expect(screen.queryByRole("textbox")).toBeNull();
+    act(() =>
+      useConversationLaunchStore.getState().update(id, { targetId: "new-cli" }),
+    );
+    expect(navigate).toHaveBeenCalledWith("/conversations/new-cli", {
+      replace: true,
+    });
+  } finally {
+    delete extension.CliConversation;
+  }
 });

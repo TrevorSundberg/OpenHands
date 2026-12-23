@@ -1,3 +1,4 @@
+import { extension } from "#/extension";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import React from "react";
 import { HttpError } from "@openhands/typescript-client";
@@ -666,4 +667,15 @@ it("restores an upload that fails after its conversation is already open, once a
       }),
   );
   expect(useConversationStore.getState().files).toEqual([file]);
+});
+
+it("mounts the host terminal immediately for the selected conversation", () => {
+  extension.CliConversation = ({ id, react }) =>
+    react.createElement("section", null, id);
+  try {
+    renderConversation();
+    expect(screen.getByText(CLOUD_CONVERSATION_ID)).toBeVisible();
+  } finally {
+    delete extension.CliConversation;
+  }
 });

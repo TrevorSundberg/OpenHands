@@ -2,6 +2,7 @@ import { usePendingTaskAttachmentsStore } from "#/stores/pending-task-attachment
 import { restoreStartupAttachmentDraft } from "#/utils/restore-startup-attachment-draft";
 import { CONVERSATION_LAUNCH_PREFIX } from "#/stores/conversation-launch-store";
 import { ConversationLaunchView } from "#/components/features/chat/conversation-launch-view";
+import { extension } from "#/extension";
 import React from "react";
 import { useNavigate, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -263,6 +264,10 @@ export function ConversationView() {
   const { conversationId } = useConversationId();
   if (conversationId.startsWith(CONVERSATION_LAUNCH_PREFIX))
     return <ConversationLaunchView launchId={conversationId} />;
+  const Terminal = extension.CliConversation;
+  if (Terminal) {
+    return <Terminal key={conversationId} react={React} id={conversationId} />;
+  }
   return <AppContent />;
 }
 

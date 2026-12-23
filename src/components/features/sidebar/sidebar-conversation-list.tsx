@@ -1,3 +1,5 @@
+import { extension } from "#/extension";
+import React from "react";
 import { getMarsBridge } from "#/api/mars/mars-tunnel-backend";
 import { ConversationPanel } from "#/components/features/conversation-panel/conversation-panel";
 import { useActiveBackend } from "#/contexts/active-backend-context";
@@ -32,13 +34,17 @@ interface SidebarConversationListProps {
 export function SidebarConversationList({
   collapsed,
 }: SidebarConversationListProps) {
+  const { conversationId } = useOptionalConversationId();
+  const Machines = extension.MachineList;
+  if (collapsed) return null;
+  if (Machines) return <Machines react={React} id={conversationId} />;
+  return <BackendConversationList />;
+}
+
+function BackendConversationList() {
   const { backend } = useActiveBackend();
   const projectView = useProjectView();
   const { conversationId } = useOptionalConversationId();
-
-  if (collapsed) {
-    return null;
-  }
 
   // A Managed Agents session's unit of work is the session, so its agent's
   // sessions replace the list, with this session's conversations nested.

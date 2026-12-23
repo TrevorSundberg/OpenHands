@@ -1,3 +1,4 @@
+import { extension } from "#/extension";
 import { InteractiveChatBox } from "./interactive-chat-box";
 import { ChatMessage } from "./chat-message";
 import { ConversationMain } from "../conversation/conversation-main/conversation-main";
@@ -61,15 +62,17 @@ export function ConversationLaunchView({ launchId }: { launchId: string }) {
               <div className={CHAT_SCROLL_CLASS_NAME}>
                 {launch ? (
                   <>
-                    <ChatMessage type="user" message={launch.message}>
-                      {launch.files.length > 0 && (
-                        <ul>
-                          {launch.files.map((file, index) => (
-                            <li key={`${index}-${file.name}`}>{file.name}</li>
-                          ))}
-                        </ul>
-                      )}
-                    </ChatMessage>
+                    {!extension.CliConversation && (
+                      <ChatMessage type="user" message={launch.message}>
+                        {launch.files.length > 0 && (
+                          <ul>
+                            {launch.files.map((file, index) => (
+                              <li key={`${index}-${file.name}`}>{file.name}</li>
+                            ))}
+                          </ul>
+                        )}
+                      </ChatMessage>
+                    )}
                     <ConversationStartupProgress
                       key={launch.id}
                       error={launch.error}
@@ -125,7 +128,7 @@ export function ConversationLaunchView({ launchId }: { launchId: string }) {
                   </div>
                 )}
               </div>
-              {launch && (
+              {launch && !extension.CliConversation && (
                 <div className={CHAT_COMPOSER_CLASS_NAME}>
                   <InteractiveChatBox
                     disabled

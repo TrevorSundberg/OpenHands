@@ -7,6 +7,16 @@ import type React from "react";
 type ReactModule = typeof React;
 
 export interface CanvasExtension {
+  /** The host owns the provider session and conversation content. */
+  CliConversation?: (props: {
+    react: ReactModule;
+    id: string;
+  }) => React.ReactNode;
+  /** Host directory shown in the existing mobile drawer and desktop rail. */
+  MachineList?: (props: {
+    react: ReactModule;
+    id?: string | null;
+  }) => React.ReactNode;
   /** Replaces the conversation status dot in the sidebar and header. */
   Activity?: (props: {
     react: ReactModule;
