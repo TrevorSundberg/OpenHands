@@ -2,10 +2,8 @@ import { PrefetchPageLinks, useLocation } from "react-router";
 import { FeedbackButton } from "#/components/features/feedback/feedback-button";
 import { HomeChatLauncher } from "#/components/features/home/home-chat-launcher";
 import { LlmNotConfiguredBanner } from "#/components/features/home/llm-not-configured-banner";
-import {
-  isOnboardingPreviewActive,
-  OnboardingHost,
-} from "#/components/features/onboarding";
+import { isOnboardingPreviewActive } from "#/components/features/onboarding/onboarding-preview";
+import { OnboardingHost } from "#/components/features/onboarding/onboarding-host";
 
 <PrefetchPageLinks page="/conversations/:conversationId" />;
 

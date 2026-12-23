@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { useLocation } from "react-router";
 import { getLockedCloudHost } from "#/api/agent-server-config";
 import { useActiveBackend } from "#/contexts/active-backend-context";
@@ -5,12 +6,17 @@ import { SEEDED_DEFAULT_BACKEND_ID } from "#/api/backend-registry/default-backen
 import { useSettings } from "#/hooks/query/use-settings";
 import { isSubscriptionLlmConfig } from "#/constants/llm-subscription";
 import type { Settings } from "#/types/settings";
-import { OnboardingModal } from "./onboarding-modal";
 import {
   isOnboardingPreviewActive,
   readOnboardingPreviewStep,
 } from "./onboarding-preview";
 import { useOnboardingCompletion } from "./use-onboarding-completion";
+
+const OnboardingModal = lazy(() =>
+  import("./onboarding-modal").then((mod) => ({
+    default: mod.OnboardingModal,
+  })),
+);
 
 function hasUsableLlm(settings: Settings | undefined): boolean {
   const llm = settings?.agent_settings?.llm as
@@ -68,10 +74,12 @@ export function OnboardingHost() {
   };
 
   return (
-    <OnboardingModal
-      onClose={handleClose}
-      initialStep={previewStep ?? 0}
-      isPreview={isPreview}
-    />
+    <Suspense fallback={null}>
+      <OnboardingModal
+        onClose={handleClose}
+        initialStep={previewStep ?? 0}
+        isPreview={isPreview}
+      />
+    </Suspense>
   );
 }
