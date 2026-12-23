@@ -1,3 +1,4 @@
+import { SidebarMobileNavProvider } from "#/components/features/sidebar/sidebar-mobile-nav-context";
 import { extension } from "#/extension";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import React from "react";
@@ -670,11 +671,20 @@ it("restores an upload that fails after its conversation is already open, once a
 });
 
 it("mounts the host terminal immediately for the selected conversation", () => {
-  extension.CliConversation = ({ id, react }) =>
-    react.createElement("section", null, id);
+  extension.CliConversation = ({ id, react, navigation }) =>
+    react.createElement("section", null, navigation, id);
   try {
-    renderConversation();
+    queryClient = new QueryClient();
+    render(
+      <SidebarMobileNavProvider>
+        {conversationTree(CLOUD_CONVERSATION_ID)}
+      </SidebarMobileNavProvider>,
+    );
     expect(screen.getByText(CLOUD_CONVERSATION_ID)).toBeVisible();
+    const drawer = screen.getByTestId("sidebar-mobile-menu-toggle");
+    expect(drawer).toHaveAttribute("aria-expanded", "false");
+    act(() => drawer.click());
+    expect(drawer).toHaveAttribute("aria-expanded", "true");
   } finally {
     delete extension.CliConversation;
   }

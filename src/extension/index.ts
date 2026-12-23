@@ -11,6 +11,7 @@ export interface CanvasExtension {
   CliConversation?: (props: {
     react: ReactModule;
     id: string;
+    navigation?: React.ReactNode;
   }) => React.ReactNode;
   /** Host directory shown in the existing mobile drawer and desktop rail. */
   MachineList?: (props: {

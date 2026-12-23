@@ -1,3 +1,5 @@
+import { SidebarMobileMenuToggle } from "#/components/features/sidebar/sidebar-mobile-menu-toggle";
+import { useSidebarMobileNavOptional } from "#/components/features/sidebar/sidebar-mobile-nav-context";
 import { usePendingTaskAttachmentsStore } from "#/stores/pending-task-attachments-store";
 import { restoreStartupAttachmentDraft } from "#/utils/restore-startup-attachment-draft";
 import { CONVERSATION_LAUNCH_PREFIX } from "#/stores/conversation-launch-store";
@@ -261,12 +263,20 @@ function AppContent() {
 }
 
 export function ConversationView() {
+  const mobileNav = useSidebarMobileNavOptional();
   const { conversationId } = useConversationId();
   if (conversationId.startsWith(CONVERSATION_LAUNCH_PREFIX))
     return <ConversationLaunchView launchId={conversationId} />;
   const Terminal = extension.CliConversation;
   if (Terminal) {
-    return <Terminal key={conversationId} react={React} id={conversationId} />;
+    return (
+      <Terminal
+        key={conversationId}
+        react={React}
+        id={conversationId}
+        navigation={mobileNav ? <SidebarMobileMenuToggle /> : undefined}
+      />
+    );
   }
   return <AppContent />;
 }
